@@ -429,6 +429,10 @@ defmodule Stripe.API do
     Keyword.put(opts, :form_multipart, Enum.map(parts, &multipart_part/1))
   end
 
+  # Req sends any non-nil body, and promotes a GET carrying one to a POST. GET
+  # requests reach us with an empty body, so leave the option unset for them.
+  defp put_request_body(opts, ""), do: opts
+
   defp put_request_body(opts, body), do: Keyword.put(opts, :body, body)
 
   # `Stripe.Util.multipart_key/1` tags the file part with the `:file` atom. Its
