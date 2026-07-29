@@ -35,6 +35,18 @@ defmodule Stripe.ReqTestIntegrationTest do
              Stripe.Customer.create(%{email: "test@example.com"})
   end
 
+  test "a read is sent as a GET, carrying its params in the query string" do
+    Req.Test.expect(Stripe.API, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/v1/customers"
+      assert conn.query_string == "limit=3"
+
+      Req.Test.json(conn, %{"object" => "list", "data" => [], "has_more" => false})
+    end)
+
+    assert {:ok, %Stripe.List{data: []}} = Stripe.Customer.list(%{limit: 3})
+  end
+
   test "a stubbed error response is converted into a Stripe.Error" do
     Req.Test.expect(Stripe.API, fn conn ->
       conn
@@ -102,7 +114,11 @@ defmodule Stripe.ReqTestIntegrationTest do
     body = Jason.encode!(%{"id" => "cus_123", "object" => "customer"})
 
     Req.Test.expect(Stripe.API, fn conn ->
-      assert ["gzip"] = Plug.Conn.get_req_header(conn, "accept-encoding")
+      # Req advertises every encoding it can decode, which varies with its
+      # version and the OTP release, so assert gzip is among them rather than
+      # that it is the only one.
+      assert [encodings] = Plug.Conn.get_req_header(conn, "accept-encoding")
+      assert encodings =~ "gzip"
 
       conn
       |> Plug.Conn.put_resp_header("content-encoding", "gzip")
