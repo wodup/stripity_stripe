@@ -241,7 +241,7 @@ defmodule Stripe.API do
   @spec add_finch_option(Keyword.t()) :: Keyword.t()
   defp add_finch_option(opts) do
     if use_pool?() and not Keyword.has_key?(opts, :connect_options) do
-      Keyword.put(opts, :finch, @finch_name)
+      Keyword.put(opts, :finch, [name: @finch_name])
     else
       opts
     end
