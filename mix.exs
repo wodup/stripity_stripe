@@ -63,7 +63,7 @@ defmodule Stripe.Mixfile do
       {:dialyxir, "1.0.0-rc.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.23.0", only: :dev},
       {:excoveralls, "~> 0.11.1", only: :test},
-      {:req, "~> 0.6 or ~> 0.7"},
+      {:req, "~> 0.7"},
       {:finch, "~> 0.19"},
       {:inch_ex, "~> 2.0", only: [:dev, :test]},
       {:mox, "~> 0.4", only: :test},

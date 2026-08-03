@@ -55,41 +55,41 @@ defmodule Stripe.StripeCase do
     stripe_base_url() <> path <> "?" <> URI.encode_query(query_params)
   end
 
-  @doc """
-  Hooks into Req's `:finch_request` option to report each outgoing request to
-  the owning process, so that `assert_stripe_requested/3` can assert on it, and
-  then performs the request as Req normally would.
+  defmodule Adapter do
+    @moduledoc """
+    A Req adapter that reports each outgoing request to the owning process, so
+    that `assert_stripe_requested/3` can assert on it, and then hands the
+    request to Req's stock Finch adapter to be performed as usual.
 
-  This runs after every request step has been applied, so the recorded headers
-  and body are exactly what goes over the wire. Headers are flattened to
-  `{downcased_name, value}` tuples, since Req carries them as a map of
-  name => list of values.
-  """
-  def report_and_run(%Req.Request{} = request, finch_request, finch_name, finch_options) do
-    headers =
-      Enum.flat_map(request.headers, fn {name, values} ->
-        Enum.map(List.wrap(values), &{name, &1})
-      end)
+    An adapter runs after every request step has been applied, so the recorded
+    headers and body are exactly what goes over the wire. Headers are flattened
+    to `{downcased_name, value}` tuples, since Req carries them as a map of
+    name => list of values.
+    """
+    def run(%Req.Request{} = request) do
+      headers =
+        Enum.flat_map(request.headers, fn {name, values} ->
+          Enum.map(List.wrap(values), &{name, &1})
+        end)
 
-    send(
-      self(),
-      {request.method, URI.to_string(request.url), headers, request.body, request.options}
-    )
+      send(
+        self(),
+        {request.method, URI.to_string(request.url), headers, request.body, request.options}
+      )
 
-    result =
-      case Finch.request(finch_request, finch_name, finch_options) do
-        {:ok, response} -> Req.Response.new(response)
-        {:error, exception} -> exception
-      end
-
-    {request, result}
+      Req.Finch.run(request)
+    end
   end
 
   @doc """
   The Req options every test runs with.
+
+  Tests that stub Stripe with `plug: {Req.Test, Stripe.API}` still bypass the
+  network: Req swaps in its plug adapter whenever `:plug` is set, displacing
+  the reporting adapter configured here.
   """
   def default_req_options do
-    [finch_request: &__MODULE__.report_and_run/4]
+    [adapter: Adapter]
   end
 
   @doc """
