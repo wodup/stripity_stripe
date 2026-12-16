@@ -1,7 +1,6 @@
 ExUnit.start()
 # Stripe.start
 Application.ensure_all_started(:erlexec)
-Application.ensure_all_started(:exexec)
 Application.ensure_all_started(:mox)
 ExUnit.configure(exclude: [disabled: true], seed: 0)
 Logger.configure(level: :info)

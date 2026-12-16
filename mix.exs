@@ -60,16 +60,16 @@ defmodule Stripe.Mixfile do
 
   defp deps do
     [
-      {:dialyxir, "1.0.0-rc.4", only: [:dev, :test], runtime: false},
-      {:ex_doc, "~> 0.23.0", only: :dev},
-      {:excoveralls, "~> 0.11.1", only: :test},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:ex_doc, "~> 0.40", only: :dev},
+      {:excoveralls, "~> 0.18", only: :test},
       {:req, "~> 0.7"},
       {:finch, "~> 0.19"},
-      {:inch_ex, "~> 2.0", only: [:dev, :test]},
-      {:mox, "~> 0.4", only: :test},
+      {:inch_ex, "~> 2.1", only: [:dev, :test]},
+      {:mox, "~> 1.3", only: :test},
       {:jason, "~> 1.1"},
-      {:uri_query, "~> 0.1.2"},
-      {:exexec, "~> 0.1.0", only: :test},
+      {:uri_query, "~> 0.2.0"},
+      {:erlexec, "~> 2.7", only: :test},
       {:plug, "~> 1.0", optional: true}
     ]
   end
